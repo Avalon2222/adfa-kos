@@ -182,6 +182,8 @@ test("balasan model diperiksa sebelum tampil", () => {
   assert.equal(readModelReply(reply("Biayanya Rp 3.000.000 per bulan."), cost, "id"), null);
   // Angka dari kartu boleh disebut.
   assert.ok(readModelReply(reply("Totalnya Rp 5.467.000 per bulan, rinciannya di bawah."), cost, "id"));
+  // Pengantar yang mengulang isi kartu ditolak.
+  assert.equal(readModelReply(reply("Jati Deluxe cocok untuk berdua dan sudah termasuk banyak hal. ".repeat(8)), cost, "id"), null);
   // Janji kamar pasti ada, dan kartu yang tidak dilampirkan, ditolak.
   assert.equal(readModelReply(reply("Kamar pasti tersedia untuk kamu."), ask("ada wifi?"), "id"), null);
   assert.equal(readModelReply(reply("Lihat rincian pada kartu di bawah."), ask("ada wifi?"), "id"), null);

@@ -69,7 +69,11 @@ export function readModelReply(content: string, turns: Turn[], lang: Lang): Answ
   const known = [...amountsIn(facts()), ...amountsIn(userText), ...(card ? amountsIn(cardText(card)) : [])];
   if (amountsIn(text).some((amount) => !known.some((item) => near(item, amount)))) return null;
 
-  if (card) return { text: engine.text.includes("\n") ? `${text}\n${engine.text.split("\n").slice(1).join("\n")}` : text, card, section: engine.section };
+  if (card) {
+    // Kartu sudah memuat rinciannya, jadi pengantar yang panjang hanya mengulang isinya.
+    if (text.length > Math.max(200, engine.text.length * 1.6)) return null;
+    return { text: engine.text.includes("\n") ? `${text}\n${engine.text.split("\n").slice(1).join("\n")}` : text, card, section: engine.section };
+  }
   const section = sections.find((item) => item === parsed.section) ?? topicAnswer(turns.at(-1)?.text ?? "", lang).section;
   return { text, ...(section ? { section } : {}) };
 }
