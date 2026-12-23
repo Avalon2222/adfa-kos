@@ -213,3 +213,12 @@ test("bahan untuk model memuat fakta utama dan tetap ringkas", () => {
   assert.ok(systemPrompt("id").length < 9000, String(systemPrompt("id").length));
   assert.match(systemPrompt("en"), /English/);
 });
+
+test("permintaan bayar DP diarahkan ke formulir survei, bukan daftar harga", () => {
+  for (const text of ["bisa bayar DP sekarang biar kamarnya aman?", "ada tanda jadi ga?", "Can I pay now for room 204?"]) {
+    const result = localAnswer(ask(text), /pay/.test(text) ? "en" : "id");
+    assert.equal(result.section, "survei", text);
+    assert.ok(!result.text.includes("Rp"), text);
+  }
+  assert.notEqual(localAnswer(ask("cara bayar sewa gimana?"), "id").section, "survei");
+});

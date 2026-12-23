@@ -27,6 +27,7 @@ export type Answer = {
 const asksCost = /harga|biaya|berapa|sewa|tarif|bayar|total|hitung|rincian|ongkos|price|cost|how much|rent|pay|fee|quote|calculate|breakdown/i;
 const asksFree = /kosong|tersedia|available|availability|ada kamar|vacan|free rooms?|rooms? (?:(?:is|are|still|that|currently) )*free|any rooms?|penuh|\bfull\b|sisa|ready|bisa masuk|masih ada/i;
 const asksConcept = /\b(asli|nyata|beneran|sungguhan|fiktif|rekaan|palsu|penipuan|real|fake|scam|legit)\b|siapa (yang )?(buat|bikin|membuat)|who (made|built|created)|proyek konsep|concept project|demo/i;
+const asksPayNow = /\bdp\b|uang muka|tanda jadi|down ?payment|booking fee|(bayar|transfer|pay) (dulu |langsung )?(sekarang|di ?sini|now|here|online)/i;
 const asksCompare = /\bbeda(nya)?\b|perbedaan|banding|compare|comparison|difference|\bvs\b|versus|pilih (yang )?mana|which (one|room|type)|rekomendasi|recommend|cocok|suit/i;
 
 /** Pilihan kalkulator dari seluruh obrolan: pesan terbaru menimpa yang lama. */
@@ -119,6 +120,16 @@ export function engineAnswer(turns: Turn[], lang: Lang): Answer | null {
       text: id
         ? `${site.name} adalah proyek konsep buatan ${site.studio.name}, jadi kos, harga, dan ketersediaan kamarnya data contoh. Semua fiturnya tetap bisa dicoba: tur scroll, denah, kalkulator sewa, dan formulir survei.`
         : `${site.name} is a concept project by ${site.studio.name}, so the house, prices and availability are sample data. Every feature still works: the scroll tour, the floor plan, the rent calculator and the viewing form.`,
+    };
+  }
+
+  if (asksPayNow.test(s)) {
+    return {
+      fixed: true,
+      section: "survei",
+      text: id
+        ? "Di situs ini tidak ada pembayaran, termasuk DP. Isi formulir survei dulu untuk melihat kamarnya. Kalau cocok, yang dibayar di awal adalah sewa bulan pertama dan jaminan satu bulan sewa kamar."
+        : "This site does not take payments, including down payments. Send the viewing form first to see the room. If it suits you, what you pay up front is the first month and a deposit of one month of room rent.",
     };
   }
 
