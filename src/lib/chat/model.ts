@@ -42,6 +42,8 @@ function tidy(raw: string, lang: Lang): string {
 }
 
 const promisesCard = /kartu|rincian (di bawah|berikut)|card|breakdown below/i;
+/** Apa saja yang masuk ke total dan jaminan dijelaskan kartu; versi model pernah keliru. */
+const explainsTotal = /jaminan|deposit|pembayaran (pertama|awal)|(first|initial|upfront) payment/i;
 const guarantees = /pasti (tersedia|ada|aman|dapat)|dijamin|guarantee|definitely available|100% (aman|safe)/i;
 
 /**
@@ -72,6 +74,7 @@ export function readModelReply(content: string, turns: Turn[], lang: Lang): Answ
   if (card) {
     // Kartu sudah memuat rinciannya, jadi pengantar yang panjang hanya mengulang isinya.
     if (text.length > Math.max(200, engine.text.length * 1.6)) return null;
+    if (card.kind === "quote" && explainsTotal.test(text)) return null;
     return { text: engine.text.includes("\n") ? `${text}\n${engine.text.split("\n").slice(1).join("\n")}` : text, card, section: engine.section };
   }
   const section = sections.find((item) => item === parsed.section) ?? topicAnswer(turns.at(-1)?.text ?? "", lang).section;
@@ -91,7 +94,7 @@ export async function answer(turns: Turn[], lang: Lang, key: string | undefined)
   }
   const deadline = Date.now() + DEADLINE_MS;
   const messages = [{ role: "system", content: systemPrompt(lang) }, ...turns.map((turn) => ({ role: turn.role, content: turn.text }))];
-  if (engine?.card) messages.push({ role: "system", content: `KARTU sudah disiapkan server dan tampil di bawah jawabanmu:\n${cardText(engine.card)}\nTulis satu atau dua kalimat pengantar saja.` });
+  if (engine?.card) messages.push({ role: "system", content: `KARTU sudah disiapkan server dan tampil di bawah jawabanmu:\n${cardText(engine.card)}\nTulis satu atau dua kalimat pengantar saja, tanpa menjelaskan apa yang termasuk di dalam total atau jaminannya.` });
 
   for (const model of key ? MODELS : []) {
     const remaining = deadline - Date.now();
