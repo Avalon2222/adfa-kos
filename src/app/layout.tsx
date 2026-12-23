@@ -29,6 +29,8 @@ export const metadata: Metadata = {
   title: { default: title, template: `%s · ${site.name}` },
   description,
   applicationName: site.name,
+  // Safari di iPhone tidak perlu mengubah nomor, tanggal, dan alamat jadi tautan.
+  formatDetection: { telephone: false, date: false, address: false, email: false },
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",

@@ -108,7 +108,7 @@ Buka `http://localhost:3000`. Beberapa parameter berguna untuk demo:
 - `?kamar=204#denah` langsung membuka kamar tersebut di denah.
 
 ```bash
-npm test          # 45 tes untuk mesin tur, harga, tanya jawab, dan konsistensi data
+npm test          # 46 tes untuk mesin tur, harga, tanya jawab, dan konsistensi data
 npm run typecheck
 npm run build
 ```

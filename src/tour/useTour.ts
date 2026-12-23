@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Painter } from "./gl";
 import { boxOf, clamp, project, smooth, span, unproject } from "./math";
@@ -57,6 +57,13 @@ export function useTour({ root, canvas, after }: Options) {
   const afterRef = useRef(after);
   afterRef.current = after;
   const jumpRef = useRef<(p: number) => void>(() => {});
+
+  // Tata letak tur bergantung pada kelas "js" di <html>. Kalau isi halaman sempat diubah peramban sebelum
+  // React siap (misalnya Safari di iPhone yang mengubah nomor dan tanggal jadi tautan), React merender
+  // ulang halaman dan kelas itu ikut terhapus. Karena itu kelasnya dipasang lagi di sini.
+  useLayoutEffect(() => {
+    document.documentElement.classList.add("js");
+  }, []);
 
   useEffect(() => {
     const host = root.current;
@@ -235,6 +242,7 @@ export function useTour({ root, canvas, after }: Options) {
           inside: frame.inside,
           outside: frame.outside,
           fade: 1,
+          tall: frame.format === "tall",
         });
         if (!drawn) {
           drawn = true;

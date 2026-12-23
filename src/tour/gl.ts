@@ -34,19 +34,41 @@ uniform vec4 uLeaf;
 uniform vec4 uLight;
 uniform vec3 uGrade;
 uniform float uPixel;
+uniform float uTall;
+
+/** Lebar pita tepi foto yang dipakai menyambung lantai dan dinding, relatif terhadap jarak tepinya. */
+const float EDGE = 0.25;
 
 vec2 mirror(vec2 uv) {
   return 1.0 - abs(mod(uv, 2.0) - 1.0);
 }
 
-// Warna foto untuk satu titik dunia. Di luar tepi foto, gambar dicerminkan dan digelapkan sedikit.
+// Warna foto untuk satu titik dunia. Di dinding belakang, bagian di luar tepi foto dicerminkan.
+// Lantai, plafon, dan dinding samping sejajar arah pandang, jadi titik di luar foto digeser lurus
+// ke dalam sampai kena tepi foto, lalu dipantulkan bolak-balik di pita tepi itu. Polanya menyambung
+// dengan skala yang benar, tanpa mengulang isi ruangan. Hanya dipakai di layar tegak.
 vec3 shade(sampler2D tex, vec4 map, vec3 P) {
   float depth = max(-P.z, 0.03);
-  vec2 uv = map.xy + vec2(P.x, -P.y) / depth * map.zw;
+  vec2 q = vec2(P.x, -P.y) / depth * map.zw;
+  vec2 uv = map.xy + q;
   vec2 over = max(-uv, uv - 1.0);
   float outside = max(max(over.x, over.y), 0.0);
-  vec3 c = TEX(tex, mirror(uv)).rgb;
-  return c * (1.0 - 0.6 * smoothstep(0.0, 0.45, outside));
+  if (uTall < 0.5) {
+    vec3 c = TEX(tex, mirror(uv)).rgb;
+    return c * (1.0 - 0.6 * smoothstep(0.0, 0.45, outside));
+  }
+  vec2 at = mirror(uv);
+  float dim = 0.6 * smoothstep(0.0, 0.45, outside);
+  if (outside > 0.0 && P.z >= -0.9999) {
+    vec2 room = vec2(q.x > 0.0 ? 1.0 - map.x : map.x, q.y > 0.0 ? 1.0 - map.y : map.y);
+    vec2 reach = abs(q);
+    float fit = min(reach.x > 1e-6 ? room.x / reach.x : 1e9, reach.y > 1e-6 ? room.y / reach.y : 1e9);
+    float far = 1.0 - fit;
+    float fold = EDGE - abs(mod(far, 2.0 * EDGE) - EDGE);
+    at = map.xy + q * fit * 0.996 / (1.0 + fold);
+    dim = 0.45 * smoothstep(0.0, 0.85, far);
+  }
+  return TEX(tex, at).rgb * (1.0 - dim);
 }
 
 vec3 castBox(vec4 box, vec3 C, vec3 d) {
@@ -179,9 +201,11 @@ export type Draw = {
   outside: number;
   /** Terang keseluruhan, dipakai saat adegan muncul dan menghilang. */
   fade: number;
+  /** Layar tegak (HP). */
+  tall: boolean;
 };
 
-const UNIFORMS = ["uLens", "uTexA", "uBoxA", "uMapA", "uCamA", "uTexB", "uBoxB", "uMapB", "uCamB", "uPortal", "uDoor", "uLeaf", "uLight", "uGrade", "uPixel"] as const;
+const UNIFORMS = ["uLens", "uTexA", "uBoxA", "uMapA", "uCamA", "uTexB", "uBoxB", "uMapB", "uCamB", "uPortal", "uDoor", "uLeaf", "uLight", "uGrade", "uPixel", "uTall"] as const;
 type UniformName = (typeof UNIFORMS)[number];
 
 function compile(gl: WebGLRenderingContext, type: number, source: string): WebGLShader {
@@ -289,6 +313,7 @@ export class Painter {
     }
     gl.uniform4f(this.at.uLight, frame.light[0], frame.light[1], frame.light[2], frame.light[3]);
     gl.uniform3f(this.at.uGrade, frame.inside, door ? frame.outside : 1, frame.fade);
+    gl.uniform1f(this.at.uTall, frame.tall ? 1 : 0);
     gl.uniform1f(this.at.uPixel, (2 * frame.lens.tx * Math.max(frame.a.cam[2] + 1, 0.001)) / Math.max(this.canvas.width, 1));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
