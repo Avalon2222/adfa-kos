@@ -133,10 +133,15 @@ export function Tour() {
   useEffect(
     () =>
       listen("tour", (stop) => {
+        // Saat tur tampil sebagai deretan foto, tidak ada adegan untuk diputar: langsung ke foto kamarnya.
+        if (mode === "flat") {
+          root.current?.querySelector(`.scene-${stop}`)?.scrollIntoView();
+          return;
+        }
         const range = rangeOf(stop);
         jump(range.from + (range.to - range.from) * 0.3);
       }),
-    [jump],
+    [jump, mode],
   );
 
   const free = freeUnits().length;
