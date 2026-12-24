@@ -100,7 +100,7 @@ test("peta sekitar: semua tempat ada di dalam bingkai", () => {
 test("situs masih ditandai sebagai proyek konsep", () => {
   assert.equal(site.official, false);
   assert.equal(site.whatsapp, "");
-  assert.match(site.studio.url, /^https:\/\/adfa-stones\.vercel\.app\/\?ref=adfa-kos$/);
+  assert.match(site.studio.url, /^https:\/\/adfastones\.com\/\?ref=adfa-kos$/);
   assert.match(site.email, /\.example$/);
 });
 
