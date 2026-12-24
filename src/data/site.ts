@@ -11,7 +11,7 @@ export const site = {
   since: 2022,
   /** false = situs masih berupa demo: muncul keterangan proyek konsep dan mesin pencari tidak mengindeks. */
   official: false,
-  studio: { name: "ADFA STONES", url: "https://adfa-stones.vercel.app/?ref=adfa-kos" },
+  studio: { name: "ADFA STONES", url: "https://adfastones.com/?ref=adfa-kos" },
   address: {
     street: "Jl. Cendana Raya No. 12",
     area: "Cipete Selatan, Cilandak",
