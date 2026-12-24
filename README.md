@@ -2,7 +2,7 @@
 
 **Scroll to step inside.** Website untuk satu kos eksklusif, bukan marketplace. Halaman dibuka dari depan bangunan, lalu scroll membawa kamera masuk lewat pintu utama ke Taman Dalam, keluar masuk tiga tipe kamar, dan kembali ke depan bangunan saat lampu sudah menyala. Satu kali scroll sama dengan satu hari di kos ini, dari 06.30 sampai 22.30.
 
-> **Proyek konsep** rancangan [ADFA STONES](https://adfa-stones.vercel.app/?ref=adfa-kos). ADFA Kos adalah nama rekaan. Alamat, kontak, harga, dan ketersediaan kamar di dalamnya adalah data contoh untuk memperlihatkan cara kerja situsnya.
+> **Proyek konsep** rancangan [ADFA STONES](https://adfastones.com/?ref=adfa-kos). ADFA Kos adalah nama rekaan. Alamat, kontak, harga, dan ketersediaan kamar di dalamnya adalah data contoh untuk memperlihatkan cara kerja situsnya.
 
 Demo: [adfa-kos.vercel.app](https://adfa-kos.vercel.app)
 
