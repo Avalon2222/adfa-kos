@@ -4,7 +4,7 @@
 
 > **Proyek konsep** rancangan [ADFA STONES](https://adfastones.com/?ref=adfa-kos). ADFA Kos adalah nama rekaan. Alamat, kontak, harga, dan ketersediaan kamar di dalamnya adalah data contoh untuk memperlihatkan cara kerja situsnya.
 
-Demo: [adfa-kos.vercel.app](https://adfa-kos.vercel.app)
+Demo: [kos.adfastones.com](https://kos.adfastones.com)
 
 ![Beranda](docs/screenshots/beranda.jpg)
 
